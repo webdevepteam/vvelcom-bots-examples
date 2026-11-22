@@ -1,0 +1,19 @@
+{
+  "name": "gravity-web-app",
+  "private": true,
+  "version": "1.0.0",
+  "license": "GPL-2.0",
+  "type": "module",
+  "description": "Gravity Defied Web (yurkagon/gravity-defied-web, GPL-2.0), адаптированный под вертикальный экран мини-аппа VVelcom",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

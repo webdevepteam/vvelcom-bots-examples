@@ -1,0 +1,22 @@
+# Бэкенд рейтинга одной командой: docker compose up -d --build
+# Результаты лежат в томе /data (один JSON-файл) и переживают перезапуск и обновление контейнера.
+name: vvbot-gravity
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 3000
+      DATA_FILE: /data/results.json
+    ports:
+      - "127.0.0.1:3000:3000"   # проксируйте на него /api/* и /health со своего домена
+    volumes:
+      - gravitydata:/data
+    mem_limit: 128m
+
+volumes:
+  gravitydata:
