@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#075e59">
+  <title>Кофейня №16 — бонусная карта</title>
+  <script src="./vvelcom-web-app.js"></script>
+  <link rel="stylesheet" href="css/styles.css?v=13">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="scene client-scene active" id="clientScene" aria-label="Бонусная карта клиента">
+      <article class="cs" id="loyaltySheet">
+        <div class="cs-count"><span data-stamps>0</span> / 20</div>
+        <div class="cs-row" id="rowSmall"></div>
+        <div class="cs-row" id="rowLarge"></div>
+        <div class="cs-gift" id="giftSummary"><img class="cs-gift-img" src="img/gift-cup.gif" alt=""><strong id="giftTitle">Подарков</strong><span id="giftCount">нет</span></div>
+        <button class="cs-earn" id="earnButton" disabled aria-label="Начислить"></button>
+        <button class="cs-redeem" id="redeemButton" disabled aria-label="Списать"></button>
+        <span id="cardNumber" hidden></span>
+      </article>
+    </section>
+    <section class="scene barista-scene" id="baristaScene" aria-label="Рабочее место бариста">
+      <article class="barista-panel">
+        <header><div class="logo-mark small"><small>КОФЕЙНЯ</small><strong>№16</strong></div><div><h1>Рабочее место</h1><p>Кофейня №16 · бариста</p></div></header>
+        <div class="scan-view" id="scanView">
+          <div class="scanner-frame live"><video id="cameraPreview" playsinline muted></video><span></span><span></span><span></span><span></span><div class="scan-line"></div><div class="scanner-symbol" id="scannerSymbol">▦</div></div>
+          <h2>Сканируйте QR гостя</h2><p id="scanHint">Начисление произойдёт только после подтверждения</p>
+          <p class="scan-error" id="scanError" hidden></p>
+          <button class="primary-action full" id="cameraButton" hidden>Включить камеру</button>
+          <button class="text-button" id="manualToggle">Ввести код вручную</button>
+          <form class="manual-code" id="manualForm" hidden><input id="manualCode" autocomplete="off" autocapitalize="characters" placeholder="C16:…" aria-label="Код QR"><button class="primary-action" type="submit">ОК</button></form>
+        </div>
+        <div class="operation-view" id="operationView" hidden>
+          <button class="back-button" id="backToScan">← Назад к сканеру</button>
+          <div class="client-chip"><span>☕</span><div><strong>Карта № <b id="guestNumber"></b></strong><small>Сейчас <b id="guestStamps">0</b> <span id="guestStampWord">печатей</span></small></div></div>
+          <div id="earnOperation">
+            <h2>Сколько кофе купили?</h2>
+            <div class="amount-buttons" id="amountButtons"><button class="selected" data-amount="1">1</button><button data-amount="2">2</button><button data-amount="3">3</button><button data-amount="4">4</button><button data-amount="5">5</button></div>
+            <label class="custom-amount">Другое количество<input id="customAmount" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Введите число"></label>
+            <div class="operation-total"><span>Будет начислено</span><strong><span id="selectedAmount">1</span> <span id="stampWord">печать</span></strong></div>
+            <button class="primary-action full" id="confirmEarn">ОК — начислить</button>
+          </div>
+          <div id="redeemOperation" hidden>
+            <h2>Выдать подарок?</h2>
+            <div class="redeem-card"><span class="gift-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 4.5 7 4 7 6.2 7 8 9 8 12 8zm0 0c1.5-3.5 5-4 5-1.8C17 8 15 8 12 8z"/></svg></span><div><strong id="redeemTitle">Маленький кофе</strong><p id="redeemCost">Спишется 10 печатей</p></div></div>
+            <button class="primary-action full" id="confirmRedeem">ОК — подарок выдан</button>
+          </div>
+        </div>
+        <div class="done-view" id="doneView" hidden>
+          <div class="done-mark" id="doneMark">✓</div>
+          <h2 id="doneTitle">Готово</h2>
+          <p id="doneText"></p>
+          <button class="primary-action full" id="backToScanner">Вернуться к сканеру</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="scene splash" id="splashScene" hidden>
+      <article><div class="logo-mark"><small>КОФЕЙНЯ</small><strong>№16</strong></div><h1 id="splashTitle">Бонусная карта</h1><p id="splashText"></p><p class="splash-detail" id="splashDetail"></p></article>
+    </section>
+  </main>
+
+  <div class="modal" id="rewardModal" hidden>
+    <button class="modal-backdrop" data-close-reward aria-label="Закрыть"></button>
+    <section class="modal-card choice-card" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close-reward aria-label="Закрыть">×</button><h2>Какой подарок?</h2><p>Выберите кофе — покажем QR для бариста</p>
+      <button class="scan-choice earn" data-reward-pick="small"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14l-1.6 14a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/><circle cx="12" cy="12.5" r="2.2" fill="currentColor"/></svg></span><div><strong>Маленький кофе</strong><small>10 печатей</small></div><b>›</b></button>
+      <button class="scan-choice earn" data-reward-pick="large"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 9h2.2a2.3 2.3 0 0 1 0 4.6H16"/><circle cx="10" cy="12.5" r="2" fill="currentColor"/></svg></span><div><strong>Большой кофе</strong><small>20 печатей</small></div><b>›</b></button>
+    </section>
+  </div>
+
+  <div class="modal" id="qrModal" hidden>
+    <button class="modal-backdrop" data-close-modal aria-label="Закрыть"></button>
+    <section class="modal-card qr-sheet" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+      <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+      <header class="qr-head">
+        <button class="qr-round" data-close-modal aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 id="qrTitle">QR для начисления</h2>
+        <button class="qr-round qr-x" data-close-modal aria-label="Закрыть">×</button>
+      </header>
+      <div class="qr-reward" id="qrReward" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 4.5 7 4 7 6.2 7 8 9 8 12 8zm0 0c1.5-3.5 5-4 5-1.8C17 8 15 8 12 8z"/></svg><b id="qrRewardName"></b></div>
+      <div class="qr-frame">
+        <i class="k tl"></i><i class="k tr"></i><i class="k bl"></i><i class="k br"></i>
+        <div class="qr-code" id="qrCode" aria-label="QR-код"></div>
+        <img class="qr-logo" src="img/logo-qr.png" alt="">
+      </div>
+      <p class="qr-note" id="qrNote"></p>
+      <div class="qr-caption" id="qrCaption"></div>
+      <div class="qr-timer" id="qrTimer"></div>
+    </section>
+  </div>
+
+  <div class="modal result-full" id="resultModal" hidden>
+    <section class="res" role="dialog" aria-modal="true" aria-live="polite">
+      <img class="res-top" src="img/success-top.png" alt="">
+      <h2 id="resultTitle"></h2>
+      <p class="res-sub" id="resultText">Новый баланс</p>
+      <div class="res-card">
+        <div class="res-count"><span id="resultBalance">0</span> / 20</div>
+        <div class="res-row" id="resultRow1"></div>
+        <div class="res-row" id="resultRow2"></div>
+        <p class="res-hint" id="resultHint"></p>
+      </div>
+      <button class="res-ok" data-close-result>Отлично</button>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/jsQR.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/app.js?v=8"></script>
+</body>
+</html>

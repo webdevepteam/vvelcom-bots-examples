@@ -1,0 +1,9 @@
+{
+  "name": "vvelcom-coffee16-loyalty",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Yandex Cloud Function: программа лояльности «Кофейня №16» (API мини-приложения и webhook бота)",
+  "main": "index.js",
+  "engines": { "node": ">=22" },
+  "dependencies": {}
+}
