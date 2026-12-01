@@ -126,3 +126,7 @@
 .res-row>.new{animation:stampIn .55s cubic-bezier(.2,1.5,.4,1) both;opacity:0;animation-fill-mode:forwards}
 .res-hint{margin:14px 0 0;font-size:15px;font-weight:700;color:#24413e}
 .res-ok{margin-top:auto;width:100%;min-height:62px;border:0;border-radius:22px;background:linear-gradient(180deg,#ffe468,#ffbd0a);color:#17160d;font-size:21px;font-weight:900;box-shadow:inset 0 0 0 3px #fff0a8,0 12px 28px #d79c1a66;margin-top:22px}
+
+/* QR: текст по центру, окно выше системных кнопок */
+.qr-sheet .qr-note{margin:0 auto;text-align:center}
+#clientScene.active{padding-bottom:calc(var(--safe-bottom) + 40px)}

@@ -74,12 +74,48 @@
 
   // ---------- карта гостя ----------
   let rendered = -1;
+  function drawCups(stamps, fresh, stagger) {
+    [['#rowSmall', 0, 'badge10'], ['#rowLarge', 10, 'badge20']].forEach(([sel, base, badge]) => {
+      const row = $(sel);
+      row.innerHTML = '';
+      for (let k = 1; k <= 10; k += 1) {
+        const i = base + k, el = document.createElement('span');
+        const on = i <= stamps, isNew = on && i > stamps - fresh;
+        el.className = `cs-cup ${on ? 'cup-on' : k === 10 ? badge : 'cup-off'}${isNew ? ' new' : ''}`;
+        el.style.left = `calc(var(--u) * ${(k === 10 ? 631 : 79 + (k - 1) * 60.9) - 33})`;
+        if (isNew) el.style.animationDelay = `${stagger ? (i - 1) * 70 : (i - (stamps - fresh) - 1) * 120}ms`;
+        row.append(el);
+      }
+    });
+  }
+
+  function countUp(target) {
+    const els = $$('[data-stamps]');
+    if (!target) { els.forEach(el => { el.textContent = 0; }); return; }
+    const step = Math.min(70, 1100 / target);
+    let n = 0;
+    const tick = () => {
+      n += 1;
+      els.forEach(el => { el.textContent = n; });
+      if (n < target) setTimeout(tick, step);
+    };
+    tick();
+  }
+
+  // пустая карточка до загрузки: серые чашки и 0
+  function skeleton() {
+    $$('[data-stamps]').forEach(el => { el.textContent = 0; });
+    drawCups(0, 0, false);
+  }
+
   function renderCard() {
     const stamps = me.card.stamps, c = costs();
     if (rendered === stamps && !lastAdded) return;
+    const first = rendered === -1;
     rendered = stamps;
     $('#cardNumber').textContent = '№ ' + me.card.number;
-    $$('[data-stamps]').forEach(el => { el.textContent = stamps; });
+    if (first) countUp(stamps);
+    else $$('[data-stamps]').forEach(el => { el.textContent = stamps; });
     const small = stamps >= c.small.cost, large = stamps >= c.large.cost;
     const gifts = large ? 2 : small ? 1 : 0;
     $('#giftTitle').textContent = gifts ? 'Подарок' : 'Подарков';
@@ -87,19 +123,7 @@
     $('#giftSummary').classList.toggle('available', small);
     $('#redeemButton').disabled = !small;
     $('#earnButton').disabled = false;
-    const fresh = Math.min(lastAdded, stamps);
-    [['#rowSmall', 0, 'badge10'], ['#rowLarge', 10, 'badge20']].forEach(([sel, base, badge]) => {
-      const row = $(sel);
-      row.innerHTML = '';
-      for (let k = 1; k <= 10; k += 1) {
-        const i = base + k, el = document.createElement('span');
-        const on = i <= stamps, isNew = i > stamps - fresh && on;
-        el.className = `cs-cup ${on ? 'cup-on' : k === 10 ? badge : 'cup-off'}${isNew ? ' new' : ''}`;
-        el.style.left = `calc(var(--u) * ${(k === 10 ? 631 : 79 + (k - 1) * 60.9) - 33})`;
-        if (isNew) el.style.animationDelay = `${(i - (stamps - fresh) - 1) * 120}ms`;
-        row.append(el);
-      }
-    });
+    drawCups(stamps, first ? stamps : Math.min(lastAdded, stamps), first);
     lastAdded = 0;
   }
 
@@ -381,6 +405,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); else if (baristaScene.classList.contains('active') && !$('#scanView').hidden) startCamera(); else if (me) refresh(); });
 
   // ---------- старт ----------
+  skeleton();
   try { sdk?.ready(); } catch { /* вне мессенджера */ }
   if (!initData) fatal({});
   else loadConfig().then(refresh).then(ok => { if (ok) startPolling(5000); });
